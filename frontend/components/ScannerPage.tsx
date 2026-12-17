@@ -11,6 +11,7 @@ import { ResearchTabs } from "@/components/ResearchTabs";
 import { SectionHeader } from "@/components/SectionHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TerminalPanel } from "@/components/TerminalPanel";
+import { TrackRecordPanel } from "@/components/TrackRecordPanel";
 import { fetchOverview, ScanPayload } from "@/lib/api";
 import { asNumber, formatCurrency, formatLargeNumber, formatPct, pickArray, pickRecord, sentenceCase } from "@/lib/format";
 import {
@@ -406,6 +407,12 @@ export function ScannerPage({ kind }: { kind: ScannerKind }) {
           </div>
         ) : null}
       </TerminalPanel>
+
+      {kind === "overview" ? (
+        <div className="mt-5">
+          <TrackRecordPanel />
+        </div>
+      ) : null}
 
       {loading && !data ? <LoadingState title="Loading scanner" message="Loading scanner data from the OmniTrade API." /> : null}
       {error ? <TerminalPanel title="API error"><div role="alert" className="text-sm text-[var(--red)]">{error}</div></TerminalPanel> : null}

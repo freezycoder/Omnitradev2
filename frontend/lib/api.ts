@@ -519,6 +519,38 @@ async function refreshOverview(
   throw new Error("The refresh did not publish a newer market snapshot.");
 }
 
+export type TrackRecordCohort = {
+  score_bucket?: string;
+  horizon?: string;
+  resolved_signals?: number;
+  hits?: number;
+  hit_rate?: number | null;
+  average_forward_return_pct?: number | null;
+  median_forward_return_pct?: number | null;
+};
+
+export type TrackRecordPayload = {
+  source?: string;
+  source_label?: string;
+  sufficient?: boolean;
+  resolved_signals?: number;
+  sample_size?: number;
+  hits?: number;
+  hit_rate?: number | null;
+  average_forward_return_pct?: number | null;
+  median_forward_return_pct?: number | null;
+  period_start?: string | null;
+  period_end?: string | null;
+  methodology?: string;
+  message?: string | null;
+  by_score_bucket?: TrackRecordCohort[];
+  by_horizon?: TrackRecordCohort[];
+};
+
+export function fetchTrackRecord(): Promise<TrackRecordPayload> {
+  return request<TrackRecordPayload>("/api/track-record");
+}
+
 export async function fetchOverview({
   universe = "global",
   dataMode = "auto",
