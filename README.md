@@ -120,6 +120,17 @@ python3 scripts/check_public_repo.py        # Secret, binary, and seed safety ch
 cd frontend && npm run lint && npm run build # Frontend lint, typecheck & production build
 ```
 
+### Smoke tests
+
+Playwright opens each main navigation route against the bundled seed and demo data. No API keys. The quickstart virtualenv has to exist first.
+
+```bash
+cd frontend && npm install && npx playwright install chromium
+cd frontend && npm run test:e2e
+```
+
+`npm run test:e2e` builds the frontend, starts the API and Next.js server, and writes one full-page screenshot per route to `frontend/test-results/screenshots/`.
+
 ---
 
 ## Operational & Safety Notes

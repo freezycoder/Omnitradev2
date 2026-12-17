@@ -7,7 +7,8 @@
     "dev:lan": "next dev --webpack --hostname 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
@@ -21,6 +22,7 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
