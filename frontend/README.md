@@ -39,6 +39,7 @@ Logs are written to:
 
 ## Pages
 
+- `/` landing page. Open terminal continues to `/overview`.
 - `/overview`
 - `/long-term`
 - `/long-term-performance`

@@ -104,7 +104,7 @@ cd frontend && npm install && cd ..
 ./run_api.sh --no-reload
 ```
 
-**3. Start the Next.js frontend** (in a second terminal) and open `http://127.0.0.1:3000/overview`
+**3. Start the Next.js frontend** (in a second terminal) and open `http://127.0.0.1:3000`. The landing page links into the terminal at `/overview`.
 
 ```bash
 cd frontend && npm run dev
