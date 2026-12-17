@@ -17,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from api.response_cache import TtlResponseCache
+from application.track_record_service import TrackRecordService
 from config.access import api_capabilities_snapshot, is_admin_password_valid
 
 
@@ -1140,6 +1141,12 @@ def delete_watchlist_item(ticker: str) -> Any:
         raise HTTPException(status_code=400, detail={"error": "invalid_ticker", "message": "Ticker is required."})
     remove_from_watchlist(normalized_ticker)
     return _json_response({"status": "ok", "watchlist": _watchlist_payload()})
+
+
+@app.get("/api/track-record")
+def track_record() -> Any:
+    """Public, read-only summary of bundled signal outcomes. No admin gate and no writes."""
+    return _json_response(TrackRecordService().build())
 
 
 @app.get("/api/overview")
