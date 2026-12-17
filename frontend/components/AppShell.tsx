@@ -184,6 +184,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const currentItem = rawNavGroups
     .flatMap((group) => group.items)
     .find((item) => isActive(pathname, item));
+  const onLanding = pathname === "/";
+  const moduleCode = currentItem?.code ?? (onLanding ? "HOME" : "NAV");
+  const moduleLabel = currentItem?.label ?? (onLanding ? "Landing" : "Navigation");
 
   const isAdmin = Boolean(capabilities.admin_access_enabled);
   const hasStoredPassword = Boolean(getStoredAdminPassword());
@@ -261,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="mono max-w-32 truncate text-[10px] tracking-[0.08em] text-[var(--dim)]">
-                    {currentItem?.code ?? "NAV"} / {currentItem?.label ?? "Navigation"}
+                    {moduleCode} / {moduleLabel}
                   </span>
                   {isAdmin ? (
                     hasStoredPassword ? (
@@ -311,7 +314,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-[var(--line-soft)] bg-[var(--surface)] px-4 py-2.5 sm:px-6 lg:px-8">
             <div className="flex flex-wrap gap-x-6 gap-y-1">
               <span className="mono text-[10px] uppercase tracking-[0.14em] text-[var(--dim)]">
-                Module <span className="text-[var(--accent-strong)]">{currentItem?.code ?? "NAV"}</span>
+                Module <span className="text-[var(--accent-strong)]">{moduleCode}</span>
               </span>
               <span className="mono flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-[var(--dim)]">
                 Stream <span aria-hidden="true" className="pulse-dot h-1 w-1 bg-[var(--green)] text-[var(--green)]" />{" "}

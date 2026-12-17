@@ -10,6 +10,7 @@ import { RouteSkeleton } from "./RouteSkeleton";
  * forward (content enters from the right), navigating "up" animates back.
  */
 const ROUTE_ORDER = [
+  "/",
   "/overview",
   "/long-term",
   "/short-term",
