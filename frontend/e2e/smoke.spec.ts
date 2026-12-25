@@ -62,6 +62,10 @@ const routes: SmokeRoute[] = [
     content: async (page) => {
       await expect(page.getByLabel("Ticker")).toHaveValue("AAPL");
       await expect(page.getByText("Price", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Factor-score breakdown" })).toBeVisible();
+      await expect(page.getByText("Long-term score", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Vs. sector peers" })).toBeVisible();
+      await expect(page.getByRole("link", { name: /AAPL/ }).first()).toBeVisible();
     }
   },
   {

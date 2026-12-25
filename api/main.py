@@ -982,8 +982,11 @@ async def ticker_analysis(
     if isinstance(payload, dict):
         from application.etf_service import EtfService
 
+        from application.ticker_research_views import attach_ticker_research_views
+
         payload["asset_type"] = "STOCK"
         payload["etf_exposure"] = EtfService().stock_exposure(normalized_ticker)
+        payload = attach_ticker_research_views(payload)
     return payload
 
 
