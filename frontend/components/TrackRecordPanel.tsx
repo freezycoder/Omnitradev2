@@ -154,12 +154,27 @@ export function TrackRecordPanel() {
                 items={[{ label: "Hit rate", color: "var(--chart-positive)" }]}
                 summary="Share of resolved signals in each score bucket whose forward return was positive."
               />
-              <div className="h-72">
+              <div className="chart-frame h-72">
                 <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
-                  <BarChart data={chartRows}>
+                  <BarChart data={chartRows} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
                     <CartesianGrid stroke="var(--line-soft)" vertical={false} />
-                    <XAxis dataKey="bucket" stroke="var(--dim)" fontSize={11} interval={0} />
-                    <YAxis stroke="var(--dim)" fontSize={11} domain={[0, 100]} tickFormatter={(value) => `${value}%`} />
+                    <XAxis
+                      dataKey="bucket"
+                      stroke="var(--dim)"
+                      fontSize={10}
+                      interval="preserveStartEnd"
+                      minTickGap={8}
+                      tickFormatter={(value) => String(value).split(" · ")[0]}
+                      tick={{ fill: "var(--dim)", fontSize: 10 }}
+                    />
+                    <YAxis
+                      stroke="var(--dim)"
+                      fontSize={11}
+                      width={40}
+                      domain={[0, 100]}
+                      tickFormatter={(value) => `${value}%`}
+                      tick={{ fill: "var(--dim)", fontSize: 11 }}
+                    />
                     <Tooltip
                       contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", color: "var(--text)" }}
                       formatter={(value) => [`${Number(value).toFixed(1)}%`, "Hit rate"]}

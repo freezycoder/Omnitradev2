@@ -26,6 +26,22 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "off"
   },
+  projects: [
+    {
+      name: "desktop",
+      testMatch: /smoke\.spec\.ts/,
+      use: { viewport: { width: 1440, height: 900 } }
+    },
+    {
+      name: "mobile",
+      testMatch: /smoke\.mobile\.spec\.ts/,
+      use: {
+        viewport: { width: 375, height: 812 },
+        isMobile: true,
+        hasTouch: true
+      }
+    }
+  ],
   webServer: [
     {
       command: "bash e2e/serve-api.sh",

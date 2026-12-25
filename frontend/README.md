@@ -39,6 +39,8 @@ Logs are written to:
 
 ## Pages
 
+On viewports below the `lg` breakpoint, the terminal uses a top header and a slide-over navigation drawer.
+
 - `/` landing page. Open terminal continues to `/overview`.
 - `/overview`
 - `/long-term`

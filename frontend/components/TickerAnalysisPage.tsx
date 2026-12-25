@@ -369,7 +369,7 @@ export function TickerAnalysisPage() {
                 ]}
                 summary={chartSummary}
               />
-              <div className="h-80">
+              <div className="chart-frame h-80">
                 <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
                   <ComposedChart data={chartRows}>
                     <CartesianGrid stroke="var(--line-soft)" vertical={false} />

@@ -127,7 +127,7 @@ export default function PortfolioPage() {
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <h3 className="mb-2 text-xs font-medium text-[var(--muted)]">Portfolio return (%)</h3>
-                      <div className="h-60">
+                      <div className="chart-frame h-60">
                         <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
                           <BarChart data={comparisonBars}>
                             <CartesianGrid stroke="var(--line-soft)" vertical={false} />
@@ -143,7 +143,7 @@ export default function PortfolioPage() {
                     </div>
                     <div>
                       <h3 className="mb-2 text-xs font-medium text-[var(--muted)]">Capital deployed (%)</h3>
-                      <div className="h-60">
+                      <div className="chart-frame h-60">
                         <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
                           <BarChart data={comparisonBars}>
                             <CartesianGrid stroke="var(--line-soft)" vertical={false} />
@@ -195,7 +195,7 @@ export default function PortfolioPage() {
                   items={[{ label: "Weighted strategy return", color: "var(--chart-positive)" }]}
                   summary="Historical weighted portfolio return for periods when the strategy had deployed capital."
                 />
-                <div className="h-72">
+                <div className="chart-frame h-72">
                   <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
                     <AreaChart data={equityCurve}>
                       <CartesianGrid stroke="var(--line-soft)" vertical={false} />

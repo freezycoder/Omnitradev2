@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 import {
   ADMIN_SESSION_EVENT,
@@ -128,6 +128,8 @@ function NavigationGroups({
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
   const [capabilities, setCapabilities] = useState<ApiCapabilities>(READ_ONLY_API_CAPABILITIES);
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [adminPasswordInput, setAdminPasswordInput] = useState("");
@@ -149,6 +151,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener(ADMIN_SESSION_EVENT, refreshCapabilities);
     return () => window.removeEventListener(ADMIN_SESSION_EVENT, refreshCapabilities);
   }, [pathname]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    mobileCloseButtonRef.current?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+  }
 
   async function handleAdminLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -249,65 +281,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-            <div className="mb-6 border-b border-[var(--line-strong)] pb-3 lg:hidden">
-              <div className="flex min-h-11 items-center justify-between gap-3">
-                <Link href="/overview" aria-label="OmniTrade overview" className="min-w-0">
-                  <Image
-                    src="/brand/omnitrade-sidebar-logo.png"
-                    alt="OmniTrade Research"
-                    width={900}
-                    height={272}
-                    priority
-                    className="h-auto w-36"
-                  />
-                </Link>
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="mono max-w-32 truncate text-[10px] tracking-[0.08em] text-[var(--dim)]">
-                    {moduleCode} / {moduleLabel}
-                  </span>
-                  {isAdmin ? (
-                    hasStoredPassword ? (
-                      <button
-                        type="button"
-                        onClick={handleAdminLogout}
-                        className="mono text-[10px] text-[var(--muted)] underline hover:text-[var(--text)]"
-                      >
-                        Lock
-                      </button>
-                    ) : null
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAdminModal(true);
-                        setAdminError(null);
-                      }}
-                      className="mono text-[10px] text-[var(--accent)] underline hover:text-[var(--accent-strong)]"
-                    >
-                      Unlock
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-expanded={mobileMenuOpen}
-                    aria-controls="mobile-navigation"
-                    onClick={() => setMobileMenuOpen((open) => !open)}
-                    className="button min-w-11 gap-2"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.75">
-                      <path d="M3 5h14M3 10h14M3 15h14" />
-                    </svg>
-                    Menu
-                  </button>
-                </div>
-              </div>
-              {mobileMenuOpen ? (
-                <nav id="mobile-navigation" aria-label="Mobile navigation" className="animate-reveal mt-3 border-t border-[var(--line-soft)] pt-3">
-                  <NavigationGroups pathname={pathname} capabilities={capabilities} onNavigate={() => setMobileMenuOpen(false)} />
-                </nav>
-              ) : null}
+          <header className="sticky top-0 z-30 border-b border-[var(--line-strong)] bg-[color-mix(in_srgb,var(--background)_92%,transparent)] px-4 py-3 backdrop-blur-md lg:hidden">
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <Link href="/overview" aria-label="OmniTrade overview" className="min-w-0">
+                <Image
+                  src="/brand/omnitrade-sidebar-logo.png"
+                  alt="OmniTrade Research"
+                  width={900}
+                  height={272}
+                  priority
+                  className="h-auto w-32"
+                />
+              </Link>
+              <button
+                ref={mobileMenuButtonRef}
+                type="button"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation"
+                aria-label="Open navigation"
+                onClick={() => setMobileMenuOpen(true)}
+                className="button min-w-11 shrink-0 gap-2"
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.75">
+                  <path d="M3 5h14M3 10h14M3 15h14" />
+                </svg>
+                Menu
+              </button>
             </div>
+          </header>
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
             <RouteTransition>{children}</RouteTransition>
           </main>
 
@@ -326,8 +328,77 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
+      {mobileMenuOpen ? (
+        <div className="app-overlay lg:hidden">
+          <button
+            type="button"
+            aria-label="Dismiss navigation"
+            className="absolute inset-0 bg-black/70"
+            onClick={closeMobileMenu}
+          />
+          <div
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            className="mobile-drawer relative z-10 flex h-full w-[min(20rem,calc(100vw-3rem))] flex-col border-r border-[var(--line-strong)] bg-[var(--background)] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--line-soft)] px-4 py-4">
+              <Link href="/overview" aria-label="OmniTrade overview" onClick={closeMobileMenu} className="min-w-0">
+                <Image
+                  src="/brand/omnitrade-sidebar-logo.png"
+                  alt="OmniTrade Research"
+                  width={900}
+                  height={272}
+                  className="h-auto w-32"
+                />
+              </Link>
+              <button
+                ref={mobileCloseButtonRef}
+                type="button"
+                aria-label="Close"
+                onClick={closeMobileMenu}
+                className="button min-w-11 shrink-0"
+              >
+                Close
+              </button>
+            </div>
+            <nav aria-label="Mobile navigation" className="min-h-0 flex-1 overflow-y-auto px-2 py-5">
+              <NavigationGroups pathname={pathname} capabilities={capabilities} onNavigate={closeMobileMenu} />
+            </nav>
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--line-soft)] px-5 py-4">
+              <span className="mono text-[10px] uppercase tracking-[0.14em] text-[var(--dim)]">
+                Admin: <span className={isAdmin ? "text-[var(--accent-strong)]" : "text-[var(--dim)]"}>{isAdmin ? "Active" : "Locked"}</span>
+              </span>
+              {isAdmin ? (
+                hasStoredPassword ? (
+                  <button
+                    type="button"
+                    onClick={handleAdminLogout}
+                    className="mono text-[10px] text-[var(--muted)] underline hover:text-[var(--text)]"
+                  >
+                    Lock
+                  </button>
+                ) : null
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAdminModal(true);
+                    setAdminError(null);
+                  }}
+                  className="mono text-[10px] text-[var(--accent)] underline hover:text-[var(--accent-strong)]"
+                >
+                  Unlock
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {showAdminModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+        <div className="app-overlay admin-modal-overlay flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
           <div className="w-full max-w-sm border border-[var(--line-strong)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--line-soft)] pb-3">
               <span className="font-display text-lg tracking-wide uppercase text-white">Unlock Admin Area</span>
