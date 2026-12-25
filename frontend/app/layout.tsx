@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/AppShell";
 import "@fontsource/bebas-neue/400.css";
 import "@fontsource/barlow/400.css";
@@ -7,6 +7,11 @@ import "@fontsource/barlow/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1
+};
 
 export const metadata: Metadata = {
   title: "OmniTrade",

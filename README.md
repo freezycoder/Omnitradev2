@@ -129,7 +129,7 @@ cd frontend && npm install && npx playwright install chromium
 cd frontend && npm run test:e2e
 ```
 
-`npm run test:e2e` builds the frontend, starts the API and Next.js server, and writes one full-page screenshot per route to `frontend/test-results/screenshots/`.
+`npm run test:e2e` builds the frontend, starts the API and Next.js server, and writes one full-page screenshot per route to `frontend/test-results/screenshots/`. A second Playwright project repeats the public routes at 375×812, checks that the page does not overflow horizontally, and writes those shots under `frontend/test-results/screenshots/mobile/`.
 
 ---
 

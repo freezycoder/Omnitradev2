@@ -88,7 +88,7 @@ export function DataTable<T extends Record<string, unknown>>({
   }
 
   return (
-    <div className="overflow-x-auto" tabIndex={0} aria-label="Scrollable data table">
+    <div className="table-scroll" tabIndex={0} aria-label="Scrollable data table">
       <table className="w-full min-w-[760px] border-collapse text-left text-sm">
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
