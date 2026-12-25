@@ -5,20 +5,30 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartLegend } from "@/components/ChartLegend";
 import { DataTable, DataTableColumn, etfHref } from "@/components/DataTable";
+import { FactorScoreBreakdown } from "@/components/FactorScoreBreakdown";
 import { LoadingState } from "@/components/LoadingState";
 import { MetricCard } from "@/components/MetricCard";
 import { SectionHeader } from "@/components/SectionHeader";
+import { SectorPeersTable } from "@/components/SectorPeersTable";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TerminalPanel } from "@/components/TerminalPanel";
 import {
   addWatchlistItem,
   ApiCapabilities,
   fetchApiCapabilities,
+  fetchOverview,
   fetchTicker,
   READ_ONLY_API_CAPABILITIES,
   TickerPayload
 } from "@/lib/api";
 import { asNumber, formatAvailable, formatCurrency, formatLargeNumber, formatPct, formatSignedPct, pickArray, pickRecord, sentenceCase } from "@/lib/format";
+import {
+  buildSectorPeerComparison,
+  collectScanUniverseRows,
+  factorBreakdownFromPayload,
+  SectorPeerComparison as SectorPeerComparisonModel,
+  sectorPeersFromPayload
+} from "@/lib/tickerResearch";
 
 type Row = Record<string, unknown>;
 type DataMode = "auto" | "live" | "demo";
@@ -147,10 +157,20 @@ export function TickerAnalysisPage() {
     return value === "live" || value === "demo" ? value : "auto";
   });
   const [data, setData] = useState<TickerPayload | null>(null);
+  const [peerComparison, setPeerComparison] = useState<SectorPeerComparisonModel | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [watchlistStatus, setWatchlistStatus] = useState<string | null>(null);
   const [capabilities, setCapabilities] = useState<ApiCapabilities | null>(null);
+
+  useEffect(() => {
+    const nextTicker = normalizedTicker(searchParams.get("ticker"));
+    const modeValue = searchParams.get("mode");
+    const nextMode: DataMode = modeValue === "live" || modeValue === "demo" ? modeValue : "auto";
+    setTickerInput(nextTicker);
+    setTicker(nextTicker);
+    setDataMode(nextMode);
+  }, [searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -169,12 +189,40 @@ export function TickerAnalysisPage() {
     setLoading(true);
     setError(null);
     setWatchlistStatus(null);
+    setData(null);
+    setPeerComparison(null);
     fetchTicker(ticker, dataMode)
-      .then((payload) => {
-        if (active) setData(payload);
+      .then(async (payload) => {
+        if (!active) return;
+        setData(payload);
+        const attachedPeers = sectorPeersFromPayload(payload);
+        if (attachedPeers) {
+          setPeerComparison(attachedPeers);
+          return;
+        }
+        try {
+          const scan = await fetchOverview({ dataMode, refresh: false });
+          if (!active) return;
+          setPeerComparison(buildSectorPeerComparison(payload, collectScanUniverseRows(scan)));
+        } catch {
+          if (!active) return;
+          setPeerComparison({
+            groupBy: null,
+            groupLabel: null,
+            peerMedianScore: null,
+            selectedRank: null,
+            peerCount: 0,
+            rows: [],
+            emptyReason: "Scan universe data is unavailable, so sector peers cannot be loaded."
+          });
+        }
       })
       .catch((err: Error) => {
-        if (active) setError(err.message);
+        if (active) {
+          setData(null);
+          setPeerComparison(null);
+          setError(err.message);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -357,6 +405,33 @@ export function TickerAnalysisPage() {
               tone={(asNumber(earningsIntelligence.score) ?? 50) >= 58 ? "positive" : (asNumber(earningsIntelligence.score) ?? 50) <= 42 ? "negative" : "neutral"}
             />
             <MetricCard label="Market Cap" value={formatLargeNumber(fundamentals.marketCap)} meta={String(data?.sector ?? fundamentals.sector ?? "N/A")} tone="info" />
+          </div>
+
+          <div className="grid gap-5 xl:grid-cols-2">
+            <TerminalPanel title="Factor-score breakdown" eyebrow="Quant model · 0–100">
+              <FactorScoreBreakdown breakdown={factorBreakdownFromPayload(data)} />
+            </TerminalPanel>
+            <TerminalPanel title="Vs. sector peers" eyebrow={String(peerComparison?.groupLabel ?? data?.sector ?? "Scan universe")}>
+              <SectorPeersTable
+                comparison={
+                  peerComparison ?? {
+                    groupBy: null,
+                    groupLabel: null,
+                    peerMedianScore: null,
+                    selectedRank: null,
+                    peerCount: 0,
+                    rows: [],
+                    emptyReason: "Loading sector peers from the scan universe."
+                  }
+                }
+                tickerHref={(peerTicker) => {
+                  const params = new URLSearchParams();
+                  params.set("ticker", peerTicker);
+                  if (dataMode !== "auto") params.set("mode", dataMode);
+                  return `/ticker?${params.toString()}`;
+                }}
+              />
+            </TerminalPanel>
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
