@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
@@ -103,6 +103,11 @@ export function CommandPalette({ open, isAdmin, onOpenChange }: CommandPalettePr
         onOpenChange(!open);
         return;
       }
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        onOpenChange(false);
+        return;
+      }
       if (!open && event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
         event.preventDefault();
         onOpenChange(true);
@@ -121,7 +126,7 @@ export function CommandPalette({ open, isAdmin, onOpenChange }: CommandPalettePr
     setQuery("");
     setActiveIndex(0);
     setRecent(readRecentItems());
-    const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
+    inputRef.current?.focus();
 
     const tickerCatalog = new Map(bundledTickerCatalog().map((item) => [item.id, item]));
     Promise.allSettled([
@@ -140,10 +145,14 @@ export function CommandPalette({ open, isAdmin, onOpenChange }: CommandPalettePr
     });
 
     return () => {
-      window.cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus();
     };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
   }, [open]);
 
   const sections = useMemo<PaletteSection[]>(() => {
@@ -280,6 +289,7 @@ export function CommandPalette({ open, isAdmin, onOpenChange }: CommandPalettePr
             aria-autocomplete="list"
             className="field w-full min-w-0"
             autoComplete="off"
+            autoFocus
             spellCheck={false}
           />
         </div>

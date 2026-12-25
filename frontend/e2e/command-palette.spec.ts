@@ -30,6 +30,7 @@ test("slash opens the command palette when not typing in a field", async ({ page
 
   await page.keyboard.press("/");
   await expect(page.getByTestId("command-palette")).toBeVisible();
+  await expect(page.getByLabel("Command palette search")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("command-palette")).toHaveCount(0);
 });
