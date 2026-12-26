@@ -15,6 +15,7 @@ import {
   setStoredAdminPassword,
   verifyAdminPassword
 } from "@/lib/api";
+import { CommandPalette, CommandPaletteTrigger } from "./CommandPalette";
 import { RouteTransition } from "./RouteTransition";
 
 type NavigationItem = {
@@ -135,6 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [adminPasswordInput, setAdminPasswordInput] = useState("");
   const [adminError, setAdminError] = useState<string | null>(null);
   const [adminSubmitting, setAdminSubmitting] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   const refreshCapabilities = () => {
     fetchApiCapabilities()
@@ -239,6 +241,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="gold-drift mono mt-2 text-[10px] tracking-[0.22em]">TERMINAL // OPS</div>
           </Link>
 
+          <div className="mb-6 px-5">
+            <CommandPaletteTrigger onClick={() => setCommandPaletteOpen(true)} />
+          </div>
+
           <nav aria-label="Primary navigation" className="flex-1 px-2">
             <NavigationGroups pathname={pathname} capabilities={capabilities} />
           </nav>
@@ -282,31 +288,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 border-b border-[var(--line-strong)] bg-[color-mix(in_srgb,var(--background)_92%,transparent)] px-4 py-3 backdrop-blur-md lg:hidden">
-            <div className="flex min-h-11 items-center justify-between gap-3">
-              <Link href="/overview" aria-label="OmniTrade overview" className="min-w-0">
+            <div className="flex min-h-11 items-center justify-between gap-2">
+              <Link href="/overview" aria-label="OmniTrade overview" className="min-w-0 shrink">
                 <Image
                   src="/brand/omnitrade-sidebar-logo.png"
                   alt="OmniTrade Research"
                   width={900}
                   height={272}
                   priority
-                  className="h-auto w-32"
+                  className="h-auto w-24 sm:w-32"
                 />
               </Link>
-              <button
-                ref={mobileMenuButtonRef}
-                type="button"
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-navigation"
-                aria-label="Open navigation"
-                onClick={() => setMobileMenuOpen(true)}
-                className="button min-w-11 shrink-0 gap-2"
-              >
-                <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.75">
-                  <path d="M3 5h14M3 10h14M3 15h14" />
-                </svg>
-                Menu
-              </button>
+              <div className="flex min-w-0 items-center gap-2">
+                <CommandPaletteTrigger compact onClick={() => setCommandPaletteOpen(true)} />
+                <button
+                  ref={mobileMenuButtonRef}
+                  type="button"
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-navigation"
+                  aria-label="Open navigation"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="button min-w-11 shrink-0 gap-2"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.75">
+                    <path d="M3 5h14M3 10h14M3 15h14" />
+                  </svg>
+                  Menu
+                </button>
+              </div>
             </div>
           </header>
           <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
@@ -396,6 +405,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       ) : null}
+
+      <CommandPalette open={commandPaletteOpen} isAdmin={isAdmin} onOpenChange={setCommandPaletteOpen} />
 
       {showAdminModal ? (
         <div className="app-overlay admin-modal-overlay flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">

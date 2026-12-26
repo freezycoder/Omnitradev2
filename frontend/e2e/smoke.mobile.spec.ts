@@ -67,6 +67,21 @@ const routes: MobileRoute[] = [
     content: async (page) => {
       await expect(page.getByLabel("Ticker")).toHaveValue("AAPL");
       await expect(page.getByText("Price", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Factor-score breakdown" })).toBeVisible();
+      await expect(page.getByText("Long-term score", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Vs. sector peers" })).toBeVisible();
+    }
+  },
+  {
+    slug: "ticker-aapl",
+    path: "/ticker?ticker=AAPL",
+    heading: /^Ticker Analysis\b/,
+    content: async (page) => {
+      await expect(page.getByLabel("Ticker")).toHaveValue("AAPL");
+      await expect(page.getByText("Price", { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Factor-score breakdown" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Vs. sector peers" })).toBeVisible();
+      await expect(page.getByText("AAPL · selected")).toBeVisible();
     }
   },
   {
@@ -126,6 +141,7 @@ for (const route of routes) {
     await page.goto(route.path);
     await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open command palette" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeHidden();
     await route.content(page);
     await expect(page.getByText("API error")).toHaveCount(0);
@@ -180,5 +196,24 @@ test("mobile navigation drawer opens, closes, and follows route changes", async 
   await expect(page.getByRole("heading", { level: 1, name: /^Ticker Analysis\b/ })).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
+  expect(problems, problems.join("\n")).toEqual([]);
+});
+
+test("command palette fits the 375px viewport", async ({ page }) => {
+  const problems = trackPageHealth(page);
+  await page.goto("/overview");
+  await expect(page.getByRole("heading", { level: 1, name: /^Scanner\b/ })).toBeVisible();
+  await page.getByRole("button", { name: "Open command palette" }).click();
+  const palette = page.getByTestId("command-palette");
+  await expect(palette).toBeVisible();
+  await page.getByLabel("Command palette search").fill("AAPL");
+  await expect(palette.getByRole("option", { name: /AAPL/ })).toBeVisible();
+  await assertNoHorizontalOverflow(page);
+  await page.screenshot({
+    path: path.join(SCREENSHOT_DIR, "command-palette.png"),
+    fullPage: false
+  });
+  await page.keyboard.press("Escape");
+  await expect(palette).toHaveCount(0);
   expect(problems, problems.join("\n")).toEqual([]);
 });

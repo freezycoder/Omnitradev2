@@ -29,7 +29,7 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testMatch: /smoke\.spec\.ts/,
+      testIgnore: /smoke\.mobile\.spec\.ts/,
       use: { viewport: { width: 1440, height: 900 } }
     },
     {
