@@ -153,6 +153,14 @@ export function TickerAnalysisPage() {
   const [capabilities, setCapabilities] = useState<ApiCapabilities | null>(null);
 
   useEffect(() => {
+    const nextTicker = normalizedTicker(searchParams.get("ticker"));
+    setTicker(nextTicker);
+    setTickerInput(nextTicker);
+    const value = searchParams.get("mode");
+    setDataMode(value === "live" || value === "demo" ? value : "auto");
+  }, [searchParams]);
+
+  useEffect(() => {
     let active = true;
     fetchApiCapabilities()
       .catch(() => READ_ONLY_API_CAPABILITIES)
