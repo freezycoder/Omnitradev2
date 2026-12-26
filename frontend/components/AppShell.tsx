@@ -15,6 +15,7 @@ import {
   setStoredAdminPassword,
   verifyAdminPassword
 } from "@/lib/api";
+import { CommandPalette, CommandPaletteTrigger } from "./CommandPalette";
 import { RouteTransition } from "./RouteTransition";
 
 type NavigationItem = {
@@ -133,6 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [adminPasswordInput, setAdminPasswordInput] = useState("");
   const [adminError, setAdminError] = useState<string | null>(null);
   const [adminSubmitting, setAdminSubmitting] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   const refreshCapabilities = () => {
     fetchApiCapabilities()
@@ -207,6 +209,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="gold-drift mono mt-2 text-[10px] tracking-[0.22em]">TERMINAL // OPS</div>
           </Link>
 
+          <div className="mb-6 px-5">
+            <CommandPaletteTrigger onClick={() => setCommandPaletteOpen(true)} />
+          </div>
+
           <nav aria-label="Primary navigation" className="flex-1 px-2">
             <NavigationGroups pathname={pathname} capabilities={capabilities} />
           </nav>
@@ -263,7 +269,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   />
                 </Link>
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="mono max-w-32 truncate text-[10px] tracking-[0.08em] text-[var(--dim)]">
+                  <CommandPaletteTrigger compact onClick={() => setCommandPaletteOpen(true)} />
+                  <span className="mono hidden max-w-32 truncate text-[10px] tracking-[0.08em] text-[var(--dim)] sm:inline">
                     {moduleCode} / {moduleLabel}
                   </span>
                   {isAdmin ? (
@@ -325,6 +332,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </footer>
         </div>
       </div>
+
+      <CommandPalette open={commandPaletteOpen} isAdmin={isAdmin} onOpenChange={setCommandPaletteOpen} />
 
       {showAdminModal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
