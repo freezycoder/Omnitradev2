@@ -175,6 +175,15 @@ export function ScannerPage({ kind }: { kind: ScannerKind }) {
   const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [narrowChart, setNarrowChart] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setNarrowChart(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   const universe = kind === "international" ? "international" : "global";
   const copy = pageCopy[kind];
@@ -317,7 +326,7 @@ export function ScannerPage({ kind }: { kind: ScannerKind }) {
     return sortRows(rows, sortKey, "short_term_score");
   }, [shortRecommendation, shortRows, query, shortBucket, sortKey]);
 
-  const scoreBars = marketRows.slice(0, 16).map((row) => ({
+  const scoreBars = marketRows.slice(0, narrowChart ? 8 : 16).map((row) => ({
     ticker: String(row.ticker ?? "N/A"),
     long: asNumber(row.long_term_score) ?? 0,
     short: asNumber(row.short_term_score) ?? 0
@@ -500,12 +509,20 @@ export function ScannerPage({ kind }: { kind: ScannerKind }) {
                   ]}
                   summary="Compares long- and short-horizon scores for the top scanned names. Higher bars indicate stronger model scores."
                 />
-                <div className="h-72">
+                <div className={`chart-frame ${narrowChart ? "h-80" : "h-72"}`}>
                   <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
-                    <BarChart data={scoreBars}>
+                    <BarChart data={scoreBars} margin={{ top: 8, right: 8, left: 0, bottom: narrowChart ? 8 : 0 }}>
                       <CartesianGrid stroke="var(--line-soft)" vertical={false} />
-                      <XAxis dataKey="ticker" stroke="var(--dim)" fontSize={11} />
-                      <YAxis stroke="var(--dim)" fontSize={11} />
+                      <XAxis
+                        dataKey="ticker"
+                        stroke="var(--dim)"
+                        fontSize={narrowChart ? 10 : 11}
+                        interval={0}
+                        angle={narrowChart ? -40 : 0}
+                        textAnchor={narrowChart ? "end" : "middle"}
+                        height={narrowChart ? 52 : 30}
+                      />
+                      <YAxis stroke="var(--dim)" fontSize={11} width={narrowChart ? 36 : 60} />
                       <Tooltip contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", color: "var(--text)" }} />
                       <Bar dataKey="long" name="Long score" fill="var(--chart-positive)" />
                       <Bar dataKey="short" name="Short score" fill="var(--chart-secondary)" />
@@ -577,7 +594,7 @@ export function ScannerPage({ kind }: { kind: ScannerKind }) {
                   ))}
                 </select>
               </label>
-              <div className="mb-4 overflow-x-auto">
+              <div className="mb-4 max-w-full min-w-0 overflow-x-auto">
                 <div
                   role="tablist"
                   aria-label="Short-term signal categories"

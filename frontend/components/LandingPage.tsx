@@ -75,7 +75,7 @@ function MiniBars({
         <span>{Math.round(peak)}</span>
         <span>0</span>
       </div>
-      <div className="flex h-28 min-w-0 flex-1 items-end gap-2">
+      <div className="flex h-28 min-w-0 flex-1 items-end gap-1.5 sm:gap-2">
         {rows.map((row) => (
           <div key={row.label} className="flex h-full min-w-0 flex-1 flex-col justify-end">
             <div className="flex min-h-0 flex-1 items-end">

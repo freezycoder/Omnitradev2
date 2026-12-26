@@ -7,7 +7,7 @@ const tabs = [
 
 export function EtfTabs({ activeHref }: { activeHref: string }) {
   return (
-    <nav aria-label="ETF views" className="mb-6 overflow-x-auto border-b border-[var(--line-soft)]">
+    <nav aria-label="ETF views" className="mb-6 max-w-full min-w-0 overflow-x-auto border-b border-[var(--line-soft)]">
       <div className="flex min-w-max gap-6">
         {tabs.map((tab) => {
           const active = tab.href === activeHref;

@@ -48,9 +48,9 @@ export function EtfComparePage() {
       <SectionHeader title="ETF comparison" badge="Holdings overlap" />
       <EtfTabs activeHref="/etf/compare" />
       <TerminalPanel title="Select ETFs" eyebrow="No winner score is produced">
-        <form className="flex flex-wrap gap-3" onSubmit={submit}>
+        <form className="flex flex-col gap-3 sm:flex-row sm:flex-wrap" onSubmit={submit}>
           <input
-            className="min-w-64 flex-1 border border-[var(--line)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
+            className="field min-w-0 w-full flex-1 sm:min-w-64"
             value={symbols}
             onChange={(event) => setSymbols(event.target.value)}
             placeholder="QQQ, SPY, XLK"

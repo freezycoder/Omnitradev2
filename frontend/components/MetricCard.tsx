@@ -49,7 +49,7 @@ export function MetricCard({
         />
       </div>
       <div
-        className={`metric-number mt-4 text-[2.4rem] leading-none transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 ${toneClasses[tone]}`}
+        className={`metric-number mt-4 break-words text-[2rem] leading-none transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 sm:text-[2.4rem] ${toneClasses[tone]}`}
       >
         {value}
       </div>

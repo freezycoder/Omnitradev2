@@ -8,7 +8,7 @@ export function SectionHeader({
   return (
     <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[var(--line-strong)] pb-4 sm:flex-row sm:items-end">
       <div className="min-w-0">
-        <h1 className="animate-reveal font-display text-[2.75rem] uppercase leading-[0.95] tracking-[0.02em] text-[var(--text)] sm:text-[3.25rem]">
+        <h1 className="animate-reveal break-words font-display text-[2.35rem] uppercase leading-[0.95] tracking-[0.02em] text-[var(--text)] sm:text-[3.25rem]">
           {title}
           <span className="gold-drift">.</span>
         </h1>

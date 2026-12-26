@@ -63,7 +63,7 @@ export function CommandPaletteTrigger({
       onClick={onClick}
       aria-label="Open command palette"
       className={`inline-flex min-h-11 items-center gap-2 border border-[var(--line)] bg-[var(--surface-muted)] px-2.5 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-accent)] ${
-        compact ? "max-w-[9.5rem]" : "w-full"
+        compact ? "max-w-[7.25rem] shrink sm:max-w-[9.5rem]" : "w-full"
       }`}
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 fill-none stroke-[var(--accent)]" strokeWidth="1.75">
@@ -73,7 +73,7 @@ export function CommandPaletteTrigger({
       <span className="mono min-w-0 flex-1 truncate text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
         {compact ? "Jump" : "Search / jump"}
       </span>
-      <kbd className="mono shrink-0 border border-[var(--line-soft)] px-1.5 py-0.5 text-[9px] tracking-[0.08em] text-[var(--dim)]">
+      <kbd className={`mono shrink-0 border border-[var(--line-soft)] px-1.5 py-0.5 text-[9px] tracking-[0.08em] text-[var(--dim)] ${compact ? "hidden sm:inline" : ""}`}>
         {hint}
       </kbd>
     </button>
@@ -267,14 +267,14 @@ export function CommandPalette({ open, isAdmin, onOpenChange }: CommandPalettePr
         className="flex max-h-[min(32rem,76vh)] w-full max-w-xl min-w-0 flex-col overflow-hidden border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl"
         onKeyDown={onDialogKeyDown}
       >
-        <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3">
-          <div>
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--line-soft)] px-4 py-3">
+          <div className="min-w-0">
             <div id={titleId} className="font-display text-lg tracking-wide uppercase text-white">
               Command palette
             </div>
-            <div className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--dim)]">Jump to a route, ticker, or ETF</div>
+            <div className="mono truncate text-[10px] uppercase tracking-[0.16em] text-[var(--dim)]">Jump to a route, ticker, or ETF</div>
           </div>
-          <button type="button" onClick={closePalette} className="mono text-[10px] uppercase tracking-[0.14em] text-[var(--dim)] hover:text-white">
+          <button type="button" onClick={closePalette} className="mono shrink-0 text-[10px] uppercase tracking-[0.14em] text-[var(--dim)] hover:text-white">
             Esc
           </button>
         </div>
@@ -326,7 +326,7 @@ export function CommandPalette({ open, isAdmin, onOpenChange }: CommandPalettePr
                       }`}
                     >
                       <span className="min-w-0 truncate font-display text-lg leading-none tracking-[0.04em] uppercase">{item.label}</span>
-                      <span className="mono shrink-0 truncate text-[10px] uppercase tracking-[0.12em] text-[var(--dim)]">{item.hint}</span>
+                      <span className="mono min-w-0 max-w-[40%] truncate text-[10px] uppercase tracking-[0.12em] text-[var(--dim)]">{item.hint}</span>
                     </button>
                   );
                 })}

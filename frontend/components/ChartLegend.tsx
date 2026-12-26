@@ -25,7 +25,7 @@ export function ChartLegend({
           </div>
         ))}
       </div>
-      <p className="max-w-xl leading-5 text-[var(--dim)]">{summary}</p>
+      <p className="min-w-0 max-w-xl break-words leading-5 text-[var(--dim)]">{summary}</p>
     </div>
   );
 }

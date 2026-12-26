@@ -15,7 +15,7 @@ export function ResearchTabs({
   queryString?: string;
 }) {
   return (
-    <nav aria-label="Scanner views" className="mb-6 overflow-x-auto border-b border-[var(--line-soft)]">
+    <nav aria-label="Scanner views" className="mb-6 max-w-full min-w-0 overflow-x-auto border-b border-[var(--line-soft)]">
       <div className="flex min-w-max gap-6">
         {tabs.map((tab) => {
           const active = tab.href === activeHref;

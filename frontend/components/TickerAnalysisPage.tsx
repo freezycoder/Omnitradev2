@@ -407,7 +407,7 @@ export function TickerAnalysisPage() {
             <MetricCard label="Market Cap" value={formatLargeNumber(fundamentals.marketCap)} meta={String(data?.sector ?? fundamentals.sector ?? "N/A")} tone="info" />
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid min-w-0 gap-5 xl:grid-cols-2">
             <TerminalPanel title="Factor-score breakdown" eyebrow="Quant model · 0–100">
               <FactorScoreBreakdown breakdown={factorBreakdownFromPayload(data)} />
             </TerminalPanel>
@@ -444,7 +444,7 @@ export function TickerAnalysisPage() {
                 ]}
                 summary={chartSummary}
               />
-              <div className="h-80">
+              <div className="chart-frame h-80">
                 <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 1, height: 1 }}>
                   <ComposedChart data={chartRows}>
                     <CartesianGrid stroke="var(--line-soft)" vertical={false} />

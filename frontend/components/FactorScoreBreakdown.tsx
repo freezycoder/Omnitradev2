@@ -19,7 +19,7 @@ export function FactorScoreBreakdown({ breakdown }: { breakdown: FactorScoreBrea
   const model = breakdown.factors.filter((factor) => factor.group !== "headline");
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <p className="text-xs leading-5 text-[var(--dim)]">
         Scores use the live OmniTrade model fields on a {breakdown.scaleMin}–{breakdown.scaleMax} scale. Missing factors stay blank instead of being estimated.
       </p>

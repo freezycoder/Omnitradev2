@@ -31,7 +31,7 @@ export function SectorPeersTable({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <p className="text-xs leading-5 text-[var(--dim)]">
         {comparison.groupBy === "industry" ? "Industry" : "Sector"} {comparison.groupLabel ?? "peers"}
         {comparison.peerMedianScore !== null ? ` · peer median ${comparison.peerMedianScore}` : ""}
